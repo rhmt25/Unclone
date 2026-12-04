@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Rahmat Hidayat
+
+[package]
+name = "unclone-gui"
+description = "Unclone: temukan file duplikat berdasarkan isi dan karantina dengan aman."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "unclone"
+path = "src/main.rs"
+
+[dependencies]
+unclone-core.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+crossbeam-channel.workspace = true
+directories.workspace = true
+eframe.workspace = true
+egui.workspace = true
+egui_commonmark.workspace = true
+egui_extras.workspace = true
+fd-lock.workspace = true
+opener.workspace = true
+rfd.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+# Sudah dipakai eframe; di sini hanya untuk mengaktifkan fitur bawaannya di Linux
+# (termasuk bingkai jendela pada Wayland).
+[target.'cfg(target_os = "linux")'.dependencies]
+winit.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+winresource.workspace = true
+
+[lints]
+workspace = true

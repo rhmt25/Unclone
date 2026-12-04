@@ -3,7 +3,7 @@
 
 [workspace]
 resolver = "2"
-members = ["crates/unclone-core"]
+members = ["crates/unclone-core", "crates/unclone-gui"]
 
 [workspace.package]
 version = "1.0.0"
