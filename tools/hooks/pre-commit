@@ -1,0 +1,33 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Rahmat Hidayat
+# Tolak commit yang berisi berkas proses lokal, hasil build, atau kredensial.
+# Aktifkan: git config core.hooksPath tools/hooks
+fail=0
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+for f in $staged; do
+  case "$f" in
+    _proses/*|*/_proses/*|target/*|*/target/*|graphify-out/*|.env|.env.*|*/.env|*/.env.*|plan.md|todo.md|AGENT_MEMORY.md)
+      case "$f" in
+        *.env.example) ;;
+        *) echo "DITOLAK: $f tidak boleh di-commit"; fail=1 ;;
+      esac ;;
+  esac
+done
+
+added=$(git diff --cached -U0 --diff-filter=ACMR | grep '^+' | grep -v '^+++')
+if echo "$added" | grep -Eq -- '-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+  echo "DITOLAK: ada kunci privat di perubahan"; fail=1
+fi
+if echo "$added" | grep -Eq '(ghp|gho|ghu|ghs|github_pat)_[A-Za-z0-9_]{20,}'; then
+  echo "DITOLAK: ada pola token GitHub di perubahan"; fail=1
+fi
+if echo "$added" | grep -Eiq '(api[_-]?key|secret|token|password)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][A-Za-z0-9_/+=-]{16,}["'"'"']'; then
+  echo "DITOLAK: ada nilai rahasia (key/secret/token/password) di perubahan"; fail=1
+fi
+
+if [ $fail -ne 0 ]; then
+  echo "Commit dibatalkan oleh tools/hooks/pre-commit."
+fi
+exit $fail

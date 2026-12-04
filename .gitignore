@@ -1,0 +1,26 @@
+# Build Rust
+/target/
+**/*.rs.bk
+
+# Semua berkas proses pembuatan proyek (memori agen, plan, todo, versi lama): hanya lokal
+_proses/
+
+# Output graphify (knowledge graph)
+graphify-out/
+
+# Kredensial / konfigurasi lokal
+.env
+.env.*
+!.env.example
+
+# Log dan berkas uji lokal
+*.log
+laporan-unclone-*.md
+Unclone Karantina/
+
+# Berkas OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
