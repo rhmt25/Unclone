@@ -443,6 +443,11 @@ fn failed(ui: &mut egui::Ui, title: &str, message: &str) -> Go {
 }
 
 impl eframe::App for App {
+    /// Celah satu piksel antar panel pada skala pecahan harus sewarna panel.
+    fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
+        visuals.panel_fill.to_normalized_gamma_f32()
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.draw(ui);
     }
