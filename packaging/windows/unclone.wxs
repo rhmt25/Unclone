@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Rahmat Hidayat -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Unclone" Manufacturer="Rahmat Hidayat" Version="$(var.Version)"
+           UpgradeCode="78320ffd-ab46-4161-bb64-0d3a6c1826df" Language="1033" Codepage="1252">
+    <MajorUpgrade DowngradeErrorMessage="Versi Unclone yang lebih baru sudah terpasang." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Ikon" SourceFile="crates/unclone-gui/assets/icon/unclone.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Ikon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/rhmt25/Unclone" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Unclone" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="Berkas" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="UncloneExe" Source="$(var.Isi)/unclone.exe" KeyPath="yes">
+          <Shortcut Id="MenuMulai" Directory="ProgramMenuFolder" Name="Unclone"
+                    Icon="Ikon" Advertise="yes" WorkingDirectory="INSTALLFOLDER" />
+        </File>
+      </Component>
+      <Component><File Source="$(var.Isi)/LICENSE.txt" /></Component>
+      <Component><File Source="$(var.Isi)/OFL-Inter.txt" /></Component>
+      <Component><File Source="$(var.Isi)/OFL-JetBrainsMono.txt" /></Component>
+      <Component><File Source="$(var.Isi)/SUMBER.txt" /></Component>
+    </ComponentGroup>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Utama">
+      <ComponentGroupRef Id="Berkas" />
+    </Feature>
+  </Package>
+</Wix>

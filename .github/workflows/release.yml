@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Rahmat Hidayat
+
+# Membuat paket untuk tiap sistem operasi. Rilis GitHub hanya dibuat dari tag `v*`;
+# cabang `rilis/**` dan pemicu manual hanya menghasilkan artefak untuk diperiksa.
+name: Rilis
+
+on:
+  push:
+    tags: ["v*"]
+    branches: ["rilis/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Paket Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --locked -p unclone-gui
+      - name: Zip dan MSI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          $dir = "dist/Unclone"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item target/release/unclone.exe $dir
+          bash packaging/salin-lisensi.sh $dir
+          Compress-Archive -Path $dir -DestinationPath "dist/Unclone-$version-windows-x64.zip"
+          dotnet tool install --global wix --version 5.0.2
+          wix build packaging/windows/unclone.wxs -arch x64 `
+            -d "Version=$version" -d "Isi=$dir" `
+            -o "dist/Unclone-$version-windows-x64.msi"
+      - name: Uji pasang dan lepas MSI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $msi = (Get-ChildItem dist/*.msi).FullName
+          $exe = "$env:ProgramFiles\Unclone\unclone.exe"
+          $p = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "pasang gagal: $($p.ExitCode)" }
+          if (-not (Test-Path $exe)) { throw "exe tidak terpasang" }
+          (Get-Item $exe).VersionInfo | Format-List ProductName, FileDescription, ProductVersion, LegalCopyright
+          $p = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "lepas gagal: $($p.ExitCode)" }
+          if (Test-Path $exe) { throw "exe masih ada setelah dilepas" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*.zip
+            dist/*.msi
+          if-no-files-found: error
+
+  macos:
+    name: Paket macOS (universal)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build dua arsitektur
+        run: |
+          cargo build --release --locked -p unclone-gui --target aarch64-apple-darwin
+          cargo build --release --locked -p unclone-gui --target x86_64-apple-darwin
+      - name: Bundel .app dan .dmg
+        run: sh packaging/macos/bundel.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  linux:
+    name: Paket Linux
+    # Versi lama agar binary jalan di lebih banyak distro.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Pustaka sistem
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgtk-3-dev \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libssl-dev \
+            libxkbcommon-x11-0 xvfb mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Build
+        run: cargo build --release --locked -p unclone-gui
+      - name: tar.gz dan AppImage
+        run: sh packaging/linux/bundel.sh
+      - name: Uji asap (jendela terbuka di Xvfb)
+        run: |
+          export UNCLONE_DATA_DIR="$RUNNER_TEMP/unclone-asap"
+          set +e
+          xvfb-run -a timeout 20 target/release/unclone
+          code=$?
+          cat "$UNCLONE_DATA_DIR"/log/* || true
+          # 124: masih berjalan ketika dihentikan oleh timeout.
+          test "$code" = 124
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.tar.gz
+            dist/*.AppImage
+          if-no-files-found: error
+
+  rilis:
+    name: Rilis GitHub (draf)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Catatan rilis dari CHANGELOG
+        run: sh packaging/catatan-rilis.sh "${GITHUB_REF_NAME#v}" > catatan.md
+      - name: Buat draf rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Unclone ${GITHUB_REF_NAME#v}" --notes-file catatan.md

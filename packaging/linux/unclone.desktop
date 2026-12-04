@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Rahmat Hidayat
+[Desktop Entry]
+Type=Application
+Name=Unclone
+Comment=Temukan file duplikat berdasarkan isi
+Exec=unclone %F
+Icon=unclone
+Categories=Utility;FileTools;
+StartupWMClass=unclone
