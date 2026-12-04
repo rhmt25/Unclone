@@ -314,6 +314,7 @@ fn progress_is_throttled_and_phases_are_ordered() {
 
 /// Uji performa manual:
 /// `UNCLONE_PERF_FILES=100000 cargo test --release -p unclone-core --test scan -- --ignored --nocapture`
+/// `UNCLONE_PERF_SCALE` memperbesar ukuran file, `UNCLONE_PERF_DIR` memilih drive uji.
 #[test]
 #[ignore = "uji performa manual"]
 fn performance() {
@@ -321,21 +322,34 @@ fn performance() {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(100_000);
-    let d = tempfile::tempdir().unwrap();
+    let scale: usize = std::env::var("UNCLONE_PERF_SCALE")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(1);
+    let base = std::env::var_os("UNCLONE_PERF_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    let d = tempfile::tempdir_in(base).unwrap();
     let clock = Instant::now();
+    let mut written = 0u64;
     for i in 0..n {
         // 1 dari 10 file punya kembaran; ukuran 1–64 KiB, ditambah beberapa file besar.
         let seed = if i % 10 == 1 { i - 1 } else { i };
         let len = if seed % 2000 == 0 {
             4 * 1024 * 1024
         } else {
-            1024 + (seed * 37) % 60_000
+            (1024 + (seed * 37) % 60_000) * scale
         };
         let mut data = bytes(len, 0);
         data[..8].copy_from_slice(&(seed as u64).to_le_bytes());
+        written += data.len() as u64;
         write(d.path(), &format!("{}/{i}.bin", i / 500), &data);
     }
-    println!("membuat {n} file: {:?}", clock.elapsed());
+    println!(
+        "membuat {n} file ({}): {:?}",
+        unclone_core::format::size(written),
+        clock.elapsed()
+    );
     for run_no in 1..=2 {
         let marks = Mutex::new(Vec::new());
         let clock = Instant::now();
