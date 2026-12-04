@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Rahmat Hidayat
+
+[workspace]
+resolver = "2"
+members = ["crates/unclone-core"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.95"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/rhmt25/Unclone"
+authors = ["Rahmat Hidayat"]
+
+[workspace.dependencies]
+unclone-core = { path = "crates/unclone-core", version = "1.0.0" }
+anyhow = "1.0"
+blake3 = "1.8"
+chrono = { version = "0.4", features = ["serde"] }
+crossbeam-channel = "0.5"
+directories = "6.0"
+# Tanpa `default_fonts`: font disematkan sendiri (Inter, JetBrains Mono) dan font bawaan
+# egui membawa Ubuntu Font Licence yang tidak diizinkan di `deny.toml`.
+eframe = { version = "0.38", default-features = false, features = [
+  "accesskit",
+  "clipboard",
+  "links",
+  "wayland",
+  "wgpu",
+  "x11",
+] }
+egui = "0.38"
+egui_commonmark = "0.27"
+egui_extras = "0.38"
+fd-lock = "4.0"
+insta = "1.49"
+opener = { version = "0.9", features = ["reveal"] }
+proptest = "1.12"
+rayon = "1.12"
+regex = "1.13"
+rfd = "0.18"
+same-file = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tempfile = "3.27"
+thiserror = "2.0"
+toml = "1.2"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = "0.3"
+trash = "5.4"
+walkdir = "2.5"
+winit = "0.30"
+winresource = "0.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Hash BLAKE3 tetap cepat pada build debug dan tes.
+[profile.dev.package.blake3]
+opt-level = 3

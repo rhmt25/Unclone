@@ -1,0 +1,17 @@
+---
+source: crates/unclone-core/tests/report.rs
+expression: "generate(&r, &s, when(), None)"
+---
+# Laporan Duplikat Unclone
+
+- **Dibuat:** 4 Des 2026, 15.30
+- **Folder:** `/data/kuliah`, `/data/unduhan`
+- **File dipindai:** 8.412 · **Grup duplikat:** 1 · **Dilewati:** 0
+- **Dipilih untuk karantina:** 1 file · 245 MB
+
+## Grup 1 · 3 file · 245 MB per file
+Hash BLAKE3: `9f9f…9f9f`
+
+- **Simpan:** `/data/kuliah/video0.mp4`
+- [x] `/data/unduhan/video0 (1).mp4`
+- [ ] `` /data/unduhan/aneh`0|x.mp4 ``

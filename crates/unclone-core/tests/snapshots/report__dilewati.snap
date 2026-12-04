@@ -1,0 +1,30 @@
+---
+source: crates/unclone-core/tests/report.rs
+expression: "generate(&r, &s, when(), None)"
+---
+# Laporan Duplikat Unclone
+
+- **Dibuat:** 4 Des 2026, 15.30
+- **Folder:** `/data/kuliah`, `/data/unduhan`
+- **File dipindai:** 8.412 · **Grup duplikat:** 2 · **Dilewati:** 1
+- **Dipilih untuk karantina:** 4 file · 980 MB
+
+## Grup 1 · 3 file · 245 MB per file
+Hash BLAKE3: `9f9f…9f9f`
+
+- **Simpan:** `/data/kuliah/video0.mp4`
+- [x] `/data/unduhan/video0 (1).mp4`
+- [x] `` /data/unduhan/aneh`0|x.mp4 ``
+
+## Grup 2 · 3 file · 245 MB per file
+Hash BLAKE3: `9f9f…9f9f`
+
+- **Simpan:** `/data/kuliah/video1.mp4`
+- [x] `/data/unduhan/video1 (1).mp4`
+- [x] `` /data/unduhan/aneh`1|x.mp4 ``
+
+## File dilewati
+
+| Path | Alasan |
+|---|---|
+| `/data/arsip\|lama.zip` | Izin akses ditolak |
